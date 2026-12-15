@@ -83,6 +83,10 @@ final class GameViewController: UIViewController, BoardViewDelegate {
         } else if launchOptions.state == .win {
             game.forceWin()
             boardView.showWonBoardWithoutAnimation()
+        } else if game.isWon {
+            // A won game restored after iOS closed the app: show the finished
+            // board quietly. Game > Deal starts the next one.
+            boardView.showWonBoardWithoutAnimation()
         }
 
         updateStatus()
@@ -213,6 +217,10 @@ final class GameViewController: UIViewController, BoardViewDelegate {
     // MARK: - Hardware keyboard
 
     override var canBecomeFirstResponder: Bool { true }
+
+    /// The board is not editable text. Without this, iOS's three-finger
+    /// undo/redo gestures can claim the hidden three-finger double tap.
+    override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .none }
 
     override var keyCommands: [UIKeyCommand]? {
         var commands = [

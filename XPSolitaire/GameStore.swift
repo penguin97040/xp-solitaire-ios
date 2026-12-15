@@ -79,23 +79,18 @@ final class GameStore {
 
     // MARK: - Game in progress
 
-    /// The saved game, if there is one that decodes, is a complete deck and
-    /// has not already been won.
+    /// The saved game, if there is one that decodes and is a complete deck.
+    /// A won game is kept too, so a cumulative Vegas total is not lost.
     func loadSavedGame() -> SavedGame? {
         guard let data = defaults.data(forKey: Self.savedGameKey),
               let saved = try? JSONDecoder().decode(SavedGame.self, from: data),
-              saved.state.hasValidLayout, !saved.isWon else { return nil }
+              saved.state.hasValidLayout else { return nil }
         return saved
     }
 
-    /// Saves the game in progress. A won game is cleared instead, so the next
-    /// launch deals a fresh one.
+    /// Saves the game in progress, or the won board.
     func saveGame(_ game: SolitaireGame) {
         guard !isEphemeral else { return }
-        if game.isWon {
-            defaults.removeObject(forKey: Self.savedGameKey)
-            return
-        }
         if let data = try? JSONEncoder().encode(game.savedGame()) {
             defaults.set(data, forKey: Self.savedGameKey)
         }
@@ -113,14 +108,16 @@ struct LaunchOptions {
     }
 
     var uiTest = false
+    var hasStagingSwitch = false
     var seed: UInt32?
     var state: StagedState?
     var dialog: StagedDialog?
     var backID: Int?
 
     /// Any test or staging switch: use the throwaway store and never save.
+    /// Presence alone counts, so a mistyped value never falls back to real saves.
     var isTestMode: Bool { uiTest || isStaging }
-    var isStaging: Bool { seed != nil || state != nil || dialog != nil || backID != nil }
+    var isStaging: Bool { hasStagingSwitch }
 
     init(arguments: [String] = CommandLine.arguments) {
         func value(after flag: String) -> String? {
@@ -128,6 +125,7 @@ struct LaunchOptions {
             return arguments[index + 1]
         }
         uiTest = arguments.contains("--ui-test")
+        hasStagingSwitch = ["--seed", "--state", "--dialog", "--back"].contains { arguments.contains($0) }
         seed = value(after: "--seed").flatMap { UInt32($0) }
         state = value(after: "--state").flatMap { StagedState(rawValue: $0) }
         dialog = value(after: "--dialog").flatMap { StagedDialog(rawValue: $0) }

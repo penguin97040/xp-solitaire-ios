@@ -17,7 +17,7 @@ if [ -z "${DEVELOPER_DIR:-}" ] && [ -d /Applications/Xcode.app/Contents/Develope
     export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 fi
 
-python3 -P "$REPO/tools/build_assets.py" "$@"
+python3 "$REPO/tools/build_assets.py" "$@"
 
 rm -rf "$BUILD/ipa" "$DIST"
 xcodebuild -quiet \

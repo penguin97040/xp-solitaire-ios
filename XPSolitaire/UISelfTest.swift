@@ -111,6 +111,10 @@ enum UISelfTest {
         tap(stockPoint, tapCount: 1)
         tap(stockPoint, tapCount: 2)
         expect(game.stock.count == 1 && game.waste.count == 3, "double-tapping the stock draws once")
+        load(state(stock: (0..<7).map { card($0, .clubs, false) }))
+        for count in 1...3 { tap(stockPoint, tapCount: count) }
+        expect(game.stock.count == 1 && game.waste.count == 6,
+               "quick taps on the stock draw on every other tap, as on Windows")
 
         // A second finger cancels a pending stock tap.
         load(state(stock: [card(0, .clubs, false)]))
@@ -159,6 +163,18 @@ enum UISelfTest {
         drag(from: wastePoint, to: CGPoint(x: 210, y: 700))
         expect(game.tableaus[2].count == 1 && game.waste.isEmpty,
                "a drop with the finger over a column's span uses that column")
+
+        // Letting go over the source pile cancels, even when a pile nearby would accept.
+        load(state(waste: [card(4, .hearts)], tableaus: [[], [card(5, .clubs)]]))
+        let beforeShortDrag = game.snapshot()
+        drag(from: wastePoint, to: CGPoint(x: wastePoint.x + 10, y: wastePoint.y))
+        expect(game.snapshot() == beforeShortDrag && !board.isDragging,
+               "a short drag released over the waste snaps back")
+        load(state(tableaus: [[], [], [], [card(0, .hearts)]]))
+        let beforeOwnColumn = game.snapshot()
+        drag(from: CGPoint(x: 292, y: 154), to: CGPoint(x: 292, y: 320))
+        expect(game.snapshot() == beforeOwnColumn,
+               "a card released over its own column does not jump to the foundation above")
 
         // A single tap on a face-up card does not move it.
         load(state(waste: [card(0, .hearts)]))

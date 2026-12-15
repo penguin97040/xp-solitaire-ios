@@ -142,7 +142,7 @@ struct HelpView: View {
         ("Menus",
          """
          Game: Deal starts a new game, Undo reverses the last move, Deck... chooses the card back and Options... changes the rules.
-         Help: Contents shows this guide; About Solitaire shows the version note.
+         Help: Contents shows this guide; About Solitaire shows a short note about this port.
          """),
         ("Scoring",
          """

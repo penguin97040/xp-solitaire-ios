@@ -516,33 +516,46 @@ final class BoardView: UIView {
         return bestLocation
     }
 
-    /// Touch fallback: a legal destination whose pile spans the finger
-    /// horizontally. Above the tableau row, foundations are preferred;
-    /// lower down, tableau columns are.
+    /// Touch fallback for when the dragged card overlaps no legal pile: a legal
+    /// destination in the same row whose pile spans the finger horizontally.
+    /// Letting go over the pile the cards came from always cancels, as on macOS.
     private func fallbackTarget(forFingerAt point: CGPoint) -> PileLocation? {
         guard let drag = drag else { return nil }
         let halfGap: CGFloat = 5.5
-        var foundationHits: [PileLocation] = []
-        var tableauHits: [PileLocation] = []
-        for destination in Self.destinations {
-            let originX: CGFloat
-            switch destination {
-            case .foundation(let i): originX = Self.foundationOrigins[i].x
-            case .tableau(let i): originX = Self.tableauOrigins[i].x
-            case .stock, .waste: continue
+        let inTopRow = point.y < Self.tableauY
+
+        func band(_ location: PileLocation) -> ClosedRange<CGFloat>? {
+            let minX: CGFloat
+            var maxX: CGFloat
+            switch location {
+            case .stock: return nil
+            case .waste:
+                minX = Self.wasteOrigin.x
+                maxX = (wasteTopPoint()?.x ?? Self.wasteOrigin.x) + Self.cardWidth
+            case .foundation(let i):
+                minX = Self.foundationOrigins[i].x
+                maxX = minX + Self.cardWidth
+            case .tableau(let i):
+                minX = Self.tableauOrigins[i].x
+                maxX = minX + Self.cardWidth
             }
-            guard point.x >= originX - halfGap, point.x < originX + Self.cardWidth + halfGap,
+            maxX += halfGap
+            return (minX - halfGap)...maxX
+        }
+        func isTopRow(_ location: PileLocation) -> Bool {
+            if case .tableau = location { return false }
+            return true
+        }
+
+        if isTopRow(drag.source) == inTopRow, band(drag.source)?.contains(point.x) == true {
+            return nil
+        }
+        for destination in Self.destinations where isTopRow(destination) == inTopRow {
+            guard band(destination)?.contains(point.x) == true,
                   game.canDrop(drag.cards, from: drag.source, to: destination) else { continue }
-            if case .foundation = destination {
-                foundationHits.append(destination)
-            } else {
-                tableauHits.append(destination)
-            }
+            return destination
         }
-        if point.y < Self.tableauY {
-            return foundationHits.first ?? tableauHits.first
-        }
-        return tableauHits.first ?? foundationHits.first
+        return nil
     }
 
     // MARK: - Actions
@@ -658,8 +671,11 @@ final class BoardView: UIView {
             guard !game.isWon, !isWinAnimating else { return }
             switch pending {
             case .stock:
-                // The second tap of a double-tap is not another draw, as on Windows.
-                guard tapCount < 2,
+                // Windows sees a quick burst of clicks as click, double-click,
+                // click, double-click..., and only the single clicks draw. So
+                // the second tap of a double-tap is not another draw, but fast
+                // tapping still flicks through the deck.
+                guard !tapCount.isMultiple(of: 2),
                       cardRect(at: Self.stockOrigin).insetBy(dx: -8, dy: -8).contains(point) else { return }
                 if game.drawFromStock() {
                     handleAfterAction()
