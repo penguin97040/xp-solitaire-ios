@@ -90,3 +90,5 @@ opencode.jsonc
 /XPSolitaire/Generated/
 /build/
 /dist/
+# Personal signing settings (Apple Developer Team ID).
+/Config/Local.xcconfig

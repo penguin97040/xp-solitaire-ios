@@ -30,9 +30,23 @@ You can also open `XPSolitaire.xcodeproj` in Xcode after running `tools/build_as
 
 ## Installing on an iPhone
 
-The `.ipa` is unsigned. A sideloading app such as AltStore or SideStore signs it with
-your own Apple ID when it installs it. With a free Apple ID the app must be refreshed
-every seven days, which AltStore can do automatically.
+### With a paid Apple Developer account
+
+1. Sign in to Xcode with your developer account (Xcode > Settings > Accounts).
+2. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your Team ID.
+   Git ignores that file, so your Team ID stays out of the repository.
+3. Connect the iPhone, unlock it, trust the Mac, and turn on Developer Mode
+   (Settings > Privacy & Security > Developer Mode).
+4. Run `tools/install_on_iphone.sh`.
+
+The app then works for a year, or until your membership ends. You can also open the
+project in Xcode, choose your iPhone and press Run.
+
+### With AltStore or SideStore
+
+`tools/build_ipa.sh` makes an unsigned `.ipa`, which these apps sign with your own
+Apple ID when they install it. With a free Apple ID the app must be refreshed every
+seven days.
 
 ## Playing
 

@@ -1,0 +1,8 @@
+// Copy this file to Config/Local.xcconfig and fill in your own values.
+// Local.xcconfig is ignored by Git, so these never reach the repository.
+
+// Your 10-character Team ID, from developer.apple.com > Account > Membership details.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Optional: a bundle ID of your own, if the default is already taken.
+// PRODUCT_BUNDLE_IDENTIFIER = com.example.xpsolitaire

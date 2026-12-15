@@ -1,0 +1,9 @@
+// Signing settings for installing on a real iPhone.
+//
+// Your Apple Developer Team ID identifies your account, so it is not kept in this
+// public repository. Copy Local.xcconfig.example to Local.xcconfig (Git ignores it)
+// and fill it in. Unsigned builds for AltStore (tools/build_ipa.sh) need neither.
+
+PRODUCT_BUNDLE_IDENTIFIER = local.xpsolitaire.ios
+
+#include? "Local.xcconfig"
