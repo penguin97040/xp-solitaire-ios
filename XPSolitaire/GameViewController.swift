@@ -41,8 +41,9 @@ final class GameViewController: UIViewController, BoardViewDelegate {
             game = SolitaireGame(options: options, seed: launchOptions.seed ?? 12345)
         } else {
             game = SolitaireGame(options: options)
-            if let saved = store.loadSavedGame() {
-                game.restore(saved)
+            if let saved = store.loadSavedGame(), game.restore(saved),
+               let back = store.backIDForResumedGame() {
+                game.options.backID = back
             }
         }
         super.init(nibName: nil, bundle: nil)

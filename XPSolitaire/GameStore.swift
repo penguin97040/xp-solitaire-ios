@@ -8,6 +8,7 @@ import Foundation
 final class GameStore {
     static let testSuiteName = "uitest"
     static let savedGameKey = "savedGame"
+    static let savedGameBackKey = "savedGameBackID"
 
     private let defaults: UserDefaults
     let isEphemeral: Bool
@@ -79,6 +80,17 @@ final class GameStore {
 
     // MARK: - Game in progress
 
+    /// The card back a resumed game was being played with, when the player
+    /// has not chosen one in the Deck dialog. Without this, the original's
+    /// random back on each launch would change colour mid-game whenever iOS
+    /// restarts the app in the background.
+    func backIDForResumedGame() -> Int? {
+        guard defaults.object(forKey: "backID") == nil,
+              let back = defaults.object(forKey: Self.savedGameBackKey) as? Int,
+              (54...65).contains(back) else { return nil }
+        return back
+    }
+
     /// The saved game, if there is one that decodes and is a complete deck.
     /// A won game is kept too, so a cumulative Vegas total is not lost.
     func loadSavedGame() -> SavedGame? {
@@ -93,6 +105,7 @@ final class GameStore {
         guard !isEphemeral else { return }
         if let data = try? JSONEncoder().encode(game.savedGame()) {
             defaults.set(data, forKey: Self.savedGameKey)
+            defaults.set(game.options.backID, forKey: Self.savedGameBackKey)
         }
     }
 }
