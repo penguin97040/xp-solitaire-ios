@@ -16,7 +16,7 @@ fi
 
 TEAM_LINE='^[[:space:]]*DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*[A-Z0-9]{10}[[:space:]]*(//.*)?$'
 if ! grep -Eq "$TEAM_LINE" "$REPO/Config/Local.xcconfig" 2>/dev/null \
-        || grep -Eq 'DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*ABCDE12345' "$REPO/Config/Local.xcconfig"; then
+        || grep -Eq '^[[:space:]]*DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*ABCDE12345' "$REPO/Config/Local.xcconfig"; then
     echo "install_on_iphone.sh: copy Config/Local.xcconfig.example to Config/Local.xcconfig and set DEVELOPMENT_TEAM to your own Team ID" >&2
     exit 1
 fi
