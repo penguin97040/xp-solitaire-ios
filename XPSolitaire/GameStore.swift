@@ -125,7 +125,9 @@ struct LaunchOptions {
             return arguments[index + 1]
         }
         uiTest = arguments.contains("--ui-test")
-        hasStagingSwitch = ["--seed", "--state", "--dialog", "--back"].contains { arguments.contains($0) }
+        hasStagingSwitch = arguments.contains { argument in
+            ["--seed", "--state", "--dialog", "--back"].contains { argument.hasPrefix($0) }
+        }
         seed = value(after: "--seed").flatMap { UInt32($0) }
         state = value(after: "--state").flatMap { StagedState(rawValue: $0) }
         dialog = value(after: "--dialog").flatMap { StagedDialog(rawValue: $0) }

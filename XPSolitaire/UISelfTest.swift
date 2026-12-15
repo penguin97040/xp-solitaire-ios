@@ -167,7 +167,8 @@ enum UISelfTest {
         // Letting go over the source pile cancels, even when a pile nearby would accept.
         load(state(waste: [card(4, .hearts)], tableaus: [[], [card(5, .clubs)]]))
         let beforeShortDrag = game.snapshot()
-        drag(from: wastePoint, to: CGPoint(x: wastePoint.x + 10, y: wastePoint.y))
+        // 25 logical points is beyond the tap slop at any phone scale, yet still over the waste.
+        drag(from: wastePoint, to: CGPoint(x: wastePoint.x + 25, y: wastePoint.y))
         expect(game.snapshot() == beforeShortDrag && !board.isDragging,
                "a short drag released over the waste snaps back")
         load(state(tableaus: [[], [], [], [card(0, .hearts)]]))
