@@ -40,7 +40,12 @@ You can also open `XPSolitaire.xcodeproj` in Xcode after running `tools/build_as
 4. Run `tools/install_on_iphone.sh`.
 
 The app then works for a year, or until your membership ends. You can also open the
-project in Xcode, choose your iPhone and press Run.
+project in Xcode, choose your iPhone and press Run, once `Config/Local.xcconfig` exists.
+
+Do not choose a team in Xcode's Signing & Capabilities tab: Xcode would write your Team
+ID into `project.pbxproj`, which is published. If that happens, discard the change to
+that file. If Apple says the bundle ID is unavailable, set your own
+`PRODUCT_BUNDLE_IDENTIFIER` in `Config/Local.xcconfig`.
 
 ### With AltStore or SideStore
 
